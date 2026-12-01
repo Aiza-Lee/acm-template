@@ -1,0 +1,82 @@
+\textbf{鞅与停时定理 (Martingale \& Optional Stopping)}
+
+\textbf{约定}：离散时间随机过程 $\{X_t\}_{t\ge 0}$，$\mathcal{F}_t$ 表示截至第 $t$ 步的历史信息（$\sigma(X_0,\dots,X_t)$）。下述随机变量均假设可积（$\operatorname{E}[|M_t|]<\infty$）。
+
+\textbf{定义与停时}
+\begin{itemize}
+    \item \textbf{鞅 (Martingale)}：过程 $\{M_t\}_{t\ge 0}$ 适应于 $\{\mathcal{F}_t\}$，且对任意 $t\ge 0$ 满足
+    \[
+    \operatorname{E}[M_{t+1}\mid\mathcal{F}_t] = M_t
+    \qquad (\text{等价于 } \operatorname{E}[M_{t+1}-M_t\mid\mathcal{F}_t]=0).
+    \]
+    将 $=$ 改为 $\le$ 称为\textbf{上鞅}（期望不增）；改为 $\ge$ 称为\textbf{下鞅}（期望不减）。
+    \item \textbf{停时 (Stopping Time)}：取值为 $\mathbb{N}\cup\{+\infty\}$ 的随机变量 $\tau$，满足事件 $\{\tau\le t\}$（等价于 $\{\tau=t\}$）完全由 $\mathcal{F}_t$ 决定（仅看当前及历史即可判定是否停止，不能预知未来）。
+\end{itemize}
+
+\textbf{可选停时定理 (Optional Stopping Theorem, OST)}
+若 $\{M_t\}$ 为鞅且满足下列任一充分条件，则 $\operatorname{E}[|M_\tau|]<\infty$ 且
+\[
+\operatorname{E}[M_\tau] = \operatorname{E}[M_0].
+\]
+（上鞅对应 $\operatorname{E}[M_\tau]\le\operatorname{E}[M_0]$，下鞅对应 $\operatorname{E}[M_\tau]\ge\operatorname{E}[M_0]$。）
+
+\textbf{常用充分条件（满足其一即可）}：
+\begin{enumerate}
+    \item \textbf{停时有界}：存在常数 $N$ 使 $\Pr(\tau\le N)=1$；
+    \item \textbf{期望停时有限 + 增量有界}：$\operatorname{E}[\tau]<\infty$ 且存在常数 $C$ 使 $|M_{t+1}-M_t|\le C$ 对所有 $t<\tau$ 成立；
+    \item \textbf{停前过程一致有界}：$\Pr(\tau<\infty)=1$ 且存在常数 $C$ 使 $|M_{\min(t,\tau)}|\le C$ 对所有 $t\ge 0$ 成立。
+\end{enumerate}
+
+\textbf{注意事项}：
+\begin{itemize}
+    \item \textbf{反例警示}：一维对称随机游走 $S_0=0$，$\Delta S=\pm 1$ 等概率，$\tau=\inf\{t:S_t=1\}$。虽有 $\Pr(\tau<\infty)=1$ 且增量有界，但 $\operatorname{E}[\tau]=+\infty$ 且过程无下界，不满足 OST（$\operatorname{E}[S_\tau]=1\neq 0$）。
+    \item \textbf{竞赛常见安全情形}：有限状态吸收马尔可夫链（任意非吸收态均以正概率在有限步内到达吸收态）必有 $\operatorname{E}[\tau]<\infty$，且任意状态函数 $f(X_t)$ 有界，OST 自动成立。
+\end{itemize}
+
+\textbf{用法一：求吸收概率（零漂移鞅）}
+寻找函数 $f$ 使对所有非吸收态满足 $\operatorname{E}[f(X_{t+1})\mid X_t] = f(X_t)$，则 $M_t=f(X_t)$ 为鞅。设吸收态为 $s_1,\dots,s_m$，到达概率为 $p_1,\dots,p_m$，由 OST 得：
+\[
+f(X_0) = \operatorname{E}[f(X_\tau)] = \sum_{k=1}^m p_k f(s_k).
+\]
+\textbf{例（赌徒破产概率）}：$X_t\in[0,n]$，每步以 $p\in(0,1)$ 加 $1$、$1-p$ 减 $1$，$\tau=\inf\{t:X_t\in\{0,n\}\}$：
+\[
+\Pr(X_\tau=n) = \begin{cases}
+\dfrac{X_0}{n}, & p=\frac12 \quad (\text{取 } f(x)=x), \\[8pt]
+\dfrac{r^{X_0}-1}{r^n-1}, & p\neq\frac12,\ r=\dfrac{1-p}{p} \quad (\text{取 } f(x)=r^x).
+\end{cases}
+\]
+
+\textbf{用法二：求期望停时（常漂移 $-1$ 势能）}
+构造势能函数 $\Phi$，使对所有未停止状态（$t<\tau$）满足单步期望减少 $1$：
+\[
+\operatorname{E}[\Phi(X_{t+1})-\Phi(X_t)\mid\mathcal{F}_t] = -1
+\qquad (\text{等价于 } M_t=\Phi(X_t)+t \text{ 为鞅}).
+\]
+满足 OST 时，直接得期望停时公式：
+\[
+\operatorname{E}[\tau] = \Phi(X_0) - \operatorname{E}[\Phi(X_\tau)].
+\]
+若所有终止态共享同一势能 $\Phi_{\mathrm{end}}$，则 $\operatorname{E}[\tau]=\Phi(X_0)-\Phi_{\mathrm{end}}$；若条件放宽为 $\le -1$（$M_t$ 为上鞅），则给出上界 $\operatorname{E}[\tau]\le \Phi(X_0)-\operatorname{E}[\Phi(X_\tau)]$。
+
+\textbf{可加型势能拆分技巧（多重集 / 群体状态）}：
+当状态为多重集 $S=\{a_1,\dots,a_k\}$（如各堆石子/球数、连通块大小）且 $\sum a_i = N$ 守恒时，设 $\Phi(S)=\sum_{i=1}^k f(a_i)$。将 $\operatorname{E}[\Phi(S_{t+1})-\Phi(S_t)\mid S_t]=-1$ 按各元素改变量改写为
+\[
+\sum_{i=1}^k \Delta_f(a_i) = -1 = \sum_{i=1}^k \left(-\frac{a_i}{N}\right),
+\]
+令各 $a_i$ 对应项 $\Delta_f(a_i) = -\frac{a_i}{N}$ 逐项相等，即可把高维期望方程降为一维线性递推求 $f(x)$（常固定 $f(0)=0$ 或 $f(1)=0$，由递推求出 $f(0),\dots,f(N)$）。
+
+\textbf{高频衍生结论}
+\begin{itemize}
+    \item \textbf{赌徒破产期望步数}：$X_t\in[0,n]$，以 $p$ 加 $1$、$1-p$ 减 $1$，停在 $\{0,n\}$：
+    \[
+    \operatorname{E}[\tau] = \begin{cases}
+    X_0(n-X_0), & p=\frac12 \quad (\text{取 } \Phi(x)=-x^2), \\[6pt]
+    \dfrac{X_0 - n\Pr(X_\tau=n)}{1-2p}, & p\neq\frac12 \quad (\text{取 } \Phi(x)=\frac{x}{1-2p}).
+    \end{cases}
+    \]
+    \item \textbf{随机串首次出现期望时间（赌局鞅 / Conway 算法）}：每步独立以概率 $p_c$ 生成字符 $c\in\Sigma$（$\sum p_c=1$），目标串 $S=s_1\dots s_m$ 首次出现的期望步数为
+    \[
+    \operatorname{E}[\tau] = \sum_{\substack{1\le k\le m \\ S[1..k]=S[m-k+1..m]}} \prod_{i=1}^k \frac{1}{p_{s_i}}.
+    \]
+    均匀独立生成（$p_c=1/\sigma$）时退化为 $\operatorname{E}[\tau]=\sum_{k\in\mathrm{Border}(S)}\sigma^k$（如抛硬币首次出现 \texttt{HT} 期望 $4$ 步，出现 \texttt{HH} 期望 $6$ 步）。
+\end{itemize}

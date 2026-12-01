@@ -4,19 +4,33 @@
 \[
 w(a,c)+w(b,d)\le w(a,d)+w(b,c),
 \]
-则称 $w$ 满足四边形不等式。
+则称 $w$ 满足四边形不等式（求 $\max$ 时不等号反向）。
 
 注：要求 $b\le c$ 保证了区间代价与决策转移在 $i\le j$ 时的合法性；而在独立矩阵或全域代数式判定中，$b$ 与 $c$ 无需互相约束，仅需行 $a\le b$ 且列 $c\le d$（即一般的 Monge 阵）。
 
-\textbf{常见作用}
+\textbf{决策单调性与算法选型}
 
-若一类 DP 的转移代价满足四边形不等式，则常可推出最优决策单调，即
+若转移代价 $w$ 满足四边形不等式，则最优决策点单调不减：
 \[
 \operatorname{opt}(i)\le \operatorname{opt}(i+1).
 \]
-此时可用决策单调性优化。
+按转移是否自依赖及 $w(j,i)$ 的维护方式，对应四种标准流程（不可混用）：
 
-对区间 DP，四边形不等式也常与 Knuth 优化一起出现；但二者使用的 DP 形式不同，不能直接混用。
+\begin{itemize}
+	\item \textbf{离线 / 分层分治} $O(N\log N)$：适用于无自依赖转移 $dp[t][i]=\min_{j<i}\{dp[t-1][j]+w(j,i)\}$。先求中点 $mid$ 的 $\operatorname{opt}(mid)$，再把左右子区间决策限缩至 $[ql,\operatorname{opt}(mid)]$ 与 $[\operatorname{opt}(mid),qr]$。
+	\item \textbf{分治 + 莫队双指针} $O(N\log N)$：分层转移中 $w([j+1,i])$ 无法 $O(1)$ 求值时，在分治 DFS 中全局维护双指针 $[L,R]$（先扩后缩）移动到 $[j+1,mid]$，每层指针总移动量为 $O(N\log N)$。
+	\item \textbf{1D1D 二分队列} $O(N\log N)$：适用于自依赖转移 $f[i]=\min_{0\le j<i}\{f[j]+w(j,i)\}$。因求 $mid$ 时左半 $f[j]$ 尚未求出，\textbf{普通分治失效}。按 $i=1\dots n$ 顺序推进：用队头更新 $f[i]\to$ 队头左端推进至 $i+1\to$ 弹出被 $i$ 碾压的队尾 $\to$ 二分队尾反超点入队。
+	\item \textbf{CDQ 分治套决策单调性分治} $O(N\log^2 N)$：适用于自依赖转移且 $w(j,i)$ 需按批次或双指针维护时：先递归 $[l,mid]$，再用已算完的 $[l,mid]$ 作为离线决策分治更新 $[mid+1,r]$，最后递归 $[mid+1,r]$。
+	\item \textbf{Knuth 优化} $O(N^2)$：适用于区间 DP $dp[i][j]=\min_{i\le k<j}\{dp[i][k]+dp[k+1][j]\}+w(i,j)$，除四边形不等式外还需区间包含单调性 $w(b,c)\le w(a,d)$，满足 $\operatorname{opt}[i][j-1]\le \operatorname{opt}[i][j]\le \operatorname{opt}[i+1][j]$。实现只需在区间长度枚举内把 $k$ 的范围收窄为 $[\operatorname{opt}[i][j-1],\min(j-1,\operatorname{opt}[i+1][j])]$（初值 $\operatorname{opt}[i][i]=i$）。
+\end{itemize}
+
+\textbf{实现易错点}
+
+\begin{itemize}
+	\item \textbf{Tie-break 一致性}：最小最优决策下标用严格 $<$ 判优（最大用 $\le$），二分队列的弹尾与二分判定必须与之统一。
+	\item \textbf{二分队列左端裁剪}：用队头算出 $f[i]$ 后，务必把队头区间左端点推进到 $i+1$（若 $r=i$ 则直接出队），再让 $i$ 入队比较，防止对 $w(i,x)$ 传入 $i\ge x$。
+	\item \textbf{CDQ 更新隔离}：用 $[l,mid]$ 更新 $[mid+1,r]$ 时，分治裂点必须由 $[ql,qr]$ 内部的局部最优决定，不能直接拿已有的 $f[mid]$ 阻断候选扫描。
+\end{itemize}
 
 \textbf{判定}
 
@@ -28,4 +42,4 @@ w(i,j)=F(j)-F(i),\quad
 w(i,j)=(S_j-S_i)^2,\quad
 w(i,j)=\sum_{k=i+1}^{j} c_k
 \]
-及其经过整理后的等价形式。
+以及区间逆序对、区间同色对数 $\sum \binom{cnt_c}{2}$ 等满足“区间越长增量越大”的双指针维护函数。
